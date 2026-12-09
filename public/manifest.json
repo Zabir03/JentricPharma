@@ -1,0 +1,16 @@
+{
+  "name": "JentricPharma",
+  "short_name": "JentricPharma",
+  "description": "Pharmacy billing, inventory and GST management.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/apexpharma-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apexpharma-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/apexpharma-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apexpharma-circle-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

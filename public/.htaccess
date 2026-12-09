@@ -1,0 +1,57 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+# Block direct access to dot-files
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# ---- Static asset performance ----
+# CSS/JS are served with a ?v=<mtime> cache-busting query string (see
+# views/layouts/header.php / 404.php), so it's safe to tell browsers to
+# cache them for a long time: any future edit changes the URL, so a stale
+# cached copy is never served for a file that's actually changed.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(png|ico|svg)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    # The service worker script itself must NEVER be long-term cached —
+    # browsers already re-check it on every navigation, but a stale
+    # cached copy (from the generic .js rule above) would delay how long
+    # it takes an updated sw.js to ever reach a returning device.
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+
+    # ---- Security headers (defense in depth; additive, doesn't change any
+    # existing caching/compression rule above) ----
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Only sent over HTTPS anyway (root .htaccess forces HTTPS), but harmless
+    # to declare unconditionally; browsers ignore it on plain HTTP.
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Compress text-based responses (smaller payload = faster first paint)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+    AddOutputFilterByType DEFLATE application/javascript text/javascript
+    AddOutputFilterByType DEFLATE application/json image/svg+xml
+</IfModule>

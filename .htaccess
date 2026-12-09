@@ -1,0 +1,49 @@
+# JentricPharma — InfinityFree / shared-hosting routing
+# All web requests are routed into the public/ folder, so the app behaves
+# as if public/ were the document root even though htdocs/ is.
+RewriteEngine On
+
+# --- Force HTTPS ---
+# Some shared hosts terminate SSL upstream and only set X-Forwarded-Proto,
+# so both conditions are checked (matches the same check already used in
+# public/index.php's session-cookie 'secure' flag, kept consistent).
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block direct browser access to sensitive folders (defense in depth)
+RewriteRule ^(app|config|database|storage)/ - [F,L]
+
+# Block direct browser access to dotfiles — most importantly .env, which
+# holds real DB/mail/Razorpay credentials (see config/config.php).
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# --- Optional partner-portal subdomain (PARTNER_HOST, e.g. partner.example.com) ---
+# Its bare "/" is the partner portal, not the marketing landing page (public/index.php maps it to /partner).
+RewriteCond %{HTTP_HOST} ^partner\. [NC]
+RewriteRule ^$ public/index.php [L]
+
+# --- Landing page at the exact root only ---
+# A visitor to https://medicore.fwh.is/ (nothing after the slash) sees the
+# marketing landing page. Everything else falls through to the app below.
+RewriteRule ^$ public/landing.php [L]
+
+# --- Other public marketing pages, same pattern as landing.php above ---
+# Standalone files under public/, never touching public/index.php's router.
+RewriteRule ^features$ public/features.php [L]
+RewriteRule ^pricing$ public/pricing.php [L]
+RewriteRule ^about$ public/about.php [L]
+RewriteRule ^contact$ public/contact.php [L]
+RewriteRule ^docs$ public/docs.php [L]
+RewriteRule ^terms$ public/terms.php [L]
+
+# Serve real files inside public/ directly (css, js, images)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+RewriteRule ^(.*)$ public/$1 [L]
+
+# Everything else -> public/index.php (front controller)
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/index.php [L,QSA]

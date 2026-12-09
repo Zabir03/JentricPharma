@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+Disallow: /dashboard
+Disallow: /medicines
+Disallow: /pos
+Disallow: /sales
+Disallow: /customers
+Disallow: /reports
+Disallow: /suppliers
+Disallow: /purchases
+Disallow: /alerts
+Disallow: /prescriptions
+Disallow: /staff
+Disallow: /subscription
+Disallow: /account
+Disallow: /api/
+Disallow: /verify-email
+Disallow: /forgot
+
+Sitemap: https://www.jentricpharma.com/sitemap.php
